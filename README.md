@@ -1,93 +1,191 @@
-# Monocle
-
-
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
 ```
-cd existing_repo
-git remote add origin https://hivemind.covertswarm.dev/swarm/tools/TA0007-Discovery/monocle.git
-git branch -M main
-git push -uf origin main
+                     _____
+                   .'     '.
+                  /  .-=-.  \
+                 | (  C=C  ) |
+                  \  '-=-'  /
+                   '._____.'
+                    /     \
+                   /       \
+                  /   M365  \
+                      | |
+                      | |
+                      |_|
+
+              m o n o c l e
+       M365 User Enumeration Tool
 ```
 
-## Integrate with your tools
+# monocle
 
-* [Set up project integrations](https://hivemind.covertswarm.dev/swarm/tools/TA0007-Discovery/monocle/-/settings/integrations)
+Microsoft 365 user enumeration with smart infrastructure detection, false-positive mitigation, automatic method fallback, and AWS API Gateway IP rotation (FireProx) to avoid throttling.
 
-## Collaborate with your team
+## How it works
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```
+1. RECON      Detects domain type (Managed/Federated/ADFS), tenant name, tenant ID
+2. PROBE      Tests each method with random bogus emails to catch false positives
+3. ENUMERATE  Runs the validated method against the real email list
+4. REPORT     Per-domain decision log showing which method was used and why
+```
 
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+**Key features:**
+- Multi-domain support — extracts all domains from the email list, runs independent pipelines
+- ADFS/false-positive detection — probes with random bogus emails before trusting any method
+- Automatic fallback — if a method is unreliable or throttled, falls back to the next validated one
+- FireProx integration — route through AWS API Gateway so every request exits from a different IP
+- Cross-validation — optionally confirm valid results with a second probed method
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+
+```bash
+git clone https://github.com/0xCarbanak/monocle.git
+cd monocle
+pip install -r requirements.txt
+```
+
+### Requirements
+
+- Python 3.10+
+- `requests` — HTTP client
+- `rich` — colored terminal output
+- `boto3` — AWS SDK (only needed for `--fireprox`)
+
+### FireProx setup (optional, for IP rotation)
+
+```bash
+pip install boto3
+aws configure
+```
+
+Your AWS IAM user needs `apigateway:*` permissions. Gateways are auto-created on start and auto-destroyed on exit. Cost: free tier covers 1M requests/month.
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```bash
+# Multi-domain auto-detect (extracts domains from email list)
+monocle -f emails.txt
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+# Single email check
+monocle -e user@target.com
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+# Infrastructure recon only
+monocle -d target.com --recon-only
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+# Force a specific method
+monocle -f emails.txt -m onedrive
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+# Cross-validate valid results with a second method
+monocle -f emails.txt --cross-validate
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+# Save results
+monocle -f emails.txt -o results.json --valid-output valid.txt
 
-## License
-For open source projects, say how it is licensed.
+# Route through AWS API Gateway (different IP per request)
+monocle -f emails.txt --fireprox
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+# Slow and stealthy
+monocle -f emails.txt --delay 1.5 -t 3
+```
+
+## Enumeration methods
+
+| Method | Auth needed | Sign-in logs | Notes |
+|---|---|---|---|
+| `credential_type` | None | No | GetCredentialType API — fast, default for Managed domains |
+| `onedrive` | None | No | SharePoint personal site probing — needs tenant name |
+| `teams` | Bearer token | No | Teams external search — pass token via `--teams-token` |
+| `autodiscover` | None | No | Autodiscover JSON endpoint |
+| `activesync` | None | **Yes** | ActiveSync OPTIONS — last resort, generates logs |
+
+Methods are auto-selected based on domain type (Managed vs Federated). Each method is validated with random bogus emails before use — if a method returns fake emails as valid (common with ADFS/federated domains), the tool detects it and falls back to the next one.
+
+## Options
+
+```
+Target:
+  -d, --domain          Target domain (auto-detected from email list)
+  -e, --email           Single email to check
+  -f, --file            Email list file (one per line, multi-domain supported)
+
+Method:
+  -m, --method          Force method: auto|credential_type|onedrive|teams|autodiscover|activesync
+  --teams-token         Bearer token for Teams method
+
+Performance:
+  -t, --threads         Concurrent threads (default: 5)
+  --delay               Base delay between requests in seconds (default: 0.3)
+  --max-delay           Max backoff delay when throttled (default: 30)
+
+Probing:
+  --cross-validate      Confirm valid results with a second probed method
+  --no-probe            Skip bogus email pre-test (not recommended)
+  --probe-count         Random emails per probe (default: 10)
+
+Network:
+  --proxy               Proxy URL (e.g., socks5://127.0.0.1:1080)
+  --timeout             HTTP timeout in seconds (default: 10)
+
+FireProx:
+  --fireprox            Route through AWS API Gateway (different IP per request)
+  --fireprox-region     AWS region (default: us-east-1)
+  --aws-profile         AWS CLI profile name
+
+Output:
+  -o, --output          JSON report file
+  --valid-output        Save valid emails to txt file
+  -v, --verbose         Show all results including invalid/unknown
+  --recon-only          Only run infrastructure recon
+```
+
+## How the probe system works
+
+Before running enumeration against real emails, the tool generates 10 random gibberish emails (e.g., `xkq93mzp7@target.com`) and tests them against the candidate method. If 3+ out of 10 come back as "valid", the method is flagged as unreliable and skipped — this catches ADFS false positives where federated domains return every email as valid through GetCredentialType.
+
+This probe runs on every method before it touches real data, including throttle fallbacks and cross-validation methods.
+
+## Throttle handling
+
+When Microsoft rate-limits requests (IfExistsResult=2 or ThrottleStatus=1):
+
+1. Detects consecutive throttles and queues affected emails
+2. Waits 60 seconds, then retries at a slower pace (2s+ between requests)
+3. If still throttled, probes fallback methods with bogus emails
+4. Uses the first validated fallback for remaining emails
+5. With `--fireprox`: each request gets a different AWS IP, largely avoiding throttling entirely
+
+## Project structure
+
+```
+monocle/
+├── __main__.py           Entry point
+├── cli.py                CLI argument parsing
+├── config.py             Constants, URLs, configuration
+├── models.py             Data models and enums
+├── runner.py             Main orchestrator (4-phase pipeline)
+├── requirements.txt
+├── core/
+│   ├── confidence.py     Confidence scoring engine
+│   ├── fireprox.py       AWS API Gateway IP rotation
+│   ├── probe.py          Random email probe system
+│   ├── session.py        HTTP session factory
+│   └── throttle.py       Adaptive rate limiter
+├── methods/
+│   ├── base.py           Abstract method base class
+│   ├── credential_type.py
+│   ├── onedrive.py
+│   ├── teams.py
+│   ├── autodiscover.py
+│   └── activesync.py
+├── recon/
+│   ├── userrealm.py      Domain type detection
+│   ├── openid.py         Tenant ID extraction
+│   └── tenant.py         Tenant name discovery
+└── output/
+    ├── console.py        Rich terminal output
+    └── jsonfile.py       JSON report writer
+```
+
+## Disclaimer
+
+This tool is intended for authorized security testing and red team engagements only. Only use against targets you have explicit permission to test. The authors are not responsible for misuse.
