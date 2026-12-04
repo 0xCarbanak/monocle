@@ -62,30 +62,43 @@ Your AWS IAM user needs `apigateway:*` permissions. Gateways are auto-created on
 
 ## Usage
 
+The tool includes a `__main__.py` entry point, so you can run it as a Python module from the parent directory of the cloned repo:
+
+```bash
+# From the parent directory of the cloned repo
+python -m monocle -f emails.txt
+```
+
+Or directly from within the repo:
+
+```bash
+python __main__.py -f emails.txt
+```
+
 ```bash
 # Multi-domain auto-detect (extracts domains from email list)
-monocle -f emails.txt
+python -m monocle -f emails.txt
 
 # Single email check
-monocle -e user@target.com
+python -m monocle -e user@target.com
 
 # Infrastructure recon only
-monocle -d target.com --recon-only
+python -m monocle -d target.com --recon-only
 
 # Force a specific method
-monocle -f emails.txt -m onedrive
+python -m monocle -f emails.txt -m onedrive
 
 # Cross-validate valid results with a second method
-monocle -f emails.txt --cross-validate
+python -m monocle -f emails.txt --cross-validate
 
 # Save results
-monocle -f emails.txt -o results.json --valid-output valid.txt
+python -m monocle -f emails.txt -o results.json --valid-output valid.txt
 
 # Route through AWS API Gateway (different IP per request)
-monocle -f emails.txt --fireprox
+python -m monocle -f emails.txt --fireprox
 
 # Slow and stealthy
-monocle -f emails.txt --delay 1.5 -t 3
+python -m monocle -f emails.txt --delay 1.5 -t 3
 ```
 
 ## Enumeration methods
