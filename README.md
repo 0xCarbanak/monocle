@@ -12,8 +12,8 @@
                       | |
                       |_|
 
-              m o n o c l e
-       M365 User Enumeration Tool
+                  m o n o c l e
+             M365 User Enumeration Tool
 ```
 
 # monocle
